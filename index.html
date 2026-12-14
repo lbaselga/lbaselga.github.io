@@ -196,6 +196,7 @@ nav a:hover,nav a:focus-visible{background:#ffffff1f;opacity:1}
 .tabs button:focus-visible{outline:3px solid var(--acc);outline-offset:2px}
 .pubs{list-style:none;margin:0;padding:0}
 .pub{display:grid;grid-template-columns:64px minmax(0,1fr);gap:18px;padding:20px 0;border-top:1px solid var(--line)}
+.pub[hidden]{display:none}
 .pub .y{font-weight:800;font-size:20px;color:var(--blue)}
 :root[data-theme=dark] .pub .y{color:#8db4f2}
 @media(prefers-color-scheme:dark){:root:not([data-theme=light]) .pub .y{color:#8db4f2}}
