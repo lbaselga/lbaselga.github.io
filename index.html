@@ -76,12 +76,32 @@ nav a:hover,nav a:focus-visible{color:var(--ink);border-color:var(--rose);outlin
 .lang button{all:unset;cursor:pointer;padding:8px 6px;color:var(--mute);min-width:24px;text-align:center}
 .lang button[aria-pressed=true]{color:var(--ink);font-weight:700;text-decoration:underline;text-decoration-color:var(--rose);text-underline-offset:5px}
 .lang button:focus-visible{outline:2px solid var(--rose)}
-@media(max-width:900px){nav{display:none}.lang{margin-left:auto}}
+.skip{position:absolute;left:12px;top:-80px;z-index:20;background:var(--deep);color:#fff;padding:12px 18px;font-weight:600}
+.skip:focus{top:10px}
+main:focus{outline:none}
+.menu{all:unset;box-sizing:border-box;display:none;cursor:pointer;width:44px;height:44px;margin-right:-10px;place-items:center;flex:none}
+.menu:focus-visible{outline:2px solid var(--rose)}
+.menu svg{width:24px;height:24px;stroke:currentColor;stroke-width:1.6;fill:none}
+.menu .x,.menu[aria-expanded=true] .bars{display:none}
+.menu[aria-expanded=true] .x{display:block}
+@media(max-width:900px){
+.lang{margin-left:auto}.lang button{min-width:32px;min-height:28px}
+header .wrap{gap:12px}
+.js .menu{display:grid}
+nav{position:absolute;left:0;right:0;top:100%;margin:0;gap:0;flex-direction:column;background:var(--bg);border-bottom:1px solid var(--line);padding:6px clamp(18px,4vw,40px) 18px;max-height:calc(100dvh - 62px);overflow-y:auto}
+.js nav:not(.open){display:none}
+html:not(.js) nav{position:static;flex-direction:row;gap:16px;padding:0;border:0}
+nav a{font-family:Newsreader,serif;font-size:22px;color:var(--ink);padding:11px 0;border-bottom:1px solid var(--line)}
+.links a,.lb,.profiles a,.more a{display:inline-flex;align-items:center;min-height:44px}
+.js .links a,.js .lb,.js .profiles a{border-bottom:0;padding:0;text-decoration:underline;text-decoration-color:var(--rose);text-underline-offset:5px}
+.js .profiles a{text-decoration-color:#e6c0a8}
+}
 </style>
+<a class="skip" href="#main"><span class="en">Skip to content</span><span class="es">Saltar al contenido</span></a>
 <header>
   <div class="wrap">
     <a class="brand" href="#top">Laura Baselga&#8209;Pascual</a>
-    <nav aria-label="Main">
+    <nav id="nav" aria-label="Main">
       <a href="#research"><span class="en">Research</span><span class="es">Investigación</span></a>
       <a href="#publications"><span class="en">Publications</span><span class="es">Publicaciones</span></a>
       <a href="#teaching"><span class="en">Teaching</span><span class="es">Docencia</span></a>
@@ -93,8 +113,10 @@ nav a:hover,nav a:focus-visible{color:var(--ink);border-color:var(--rose);outlin
     <div class="lang" role="group" aria-label="Language">
       <button id="b-en" aria-pressed="true">EN</button><span aria-hidden="true" style="color:var(--line);padding:8px 0">/</span><button id="b-es" aria-pressed="false">ES</button>
     </div>
+    <button class="menu" id="menu" type="button" aria-expanded="false" aria-controls="nav" aria-label="Menu"><svg class="bars" viewBox="0 0 24 24" aria-hidden="true"><path d="M3 7h18M3 12h18M3 17h18"/></svg><svg class="x" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 5l14 14M19 5L5 19"/></svg></button>
   </div>
 </header>
+<main id="main" tabindex="-1">
 
 <style>
 .hero{background:var(--blush);padding:0;overflow:hidden}
@@ -486,6 +508,7 @@ a.press-item:focus-visible{outline:2px solid var(--rose)}
   </div>
 </section>
 
+</main>
 <style>
 footer{background:var(--deep);color:#aeb9cc;font-size:13.5px;padding:0 0 32px}
 footer .wrap{display:flex;flex-wrap:wrap;gap:12px;justify-content:space-between;border-top:1px solid #ffffff2e;padding-top:22px}
@@ -511,6 +534,14 @@ footer .wrap{display:flex;flex-wrap:wrap;gap:12px;justify-content:space-between;
   setLang(saved || ((navigator.language || 'en').startsWith('es') ? 'es' : 'en'));
   document.getElementById('b-en').addEventListener('click', () => setLang('en'));
   document.getElementById('b-es').addEventListener('click', () => setLang('es'));
+
+  root.classList.add('js');
+  const menu = document.getElementById('menu'), nav = document.getElementById('nav');
+  const openMenu = o => { nav.classList.toggle('open', o); menu.setAttribute('aria-expanded', o); };
+  menu.addEventListener('click', () => openMenu(menu.getAttribute('aria-expanded') !== 'true'));
+  nav.addEventListener('click', e => { if (e.target.closest('a')) openMenu(false); });
+  document.addEventListener('keydown', e => { if (e.key === 'Escape' && nav.classList.contains('open')) { openMenu(false); menu.focus(); } });
+  document.addEventListener('click', e => { if (!e.target.closest('header')) openMenu(false); });
 
   const btns = document.querySelectorAll('.tabs button');
   btns.forEach(b => b.addEventListener('click', () => {
